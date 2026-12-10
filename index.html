@@ -13,7 +13,10 @@
 <style>
 :root{--paper:#f6e7c1;--red:#b3202a;--deep:#5a0f14;--ink:#3a2418;--gold:#d9a93c;--px:28px}
 *{box-sizing:border-box;margin:0}
-html{background:var(--deep)}
+html{background:var(--deep);overflow-x:hidden;overflow-y:auto;scrollbar-gutter:auto}
+/* 隱藏所有可視捲軸，但保留滑鼠滾輪、觸控板與觸控捲動 */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 body{font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;color:var(--ink);line-height:1.7;padding:0 14px 44px;overflow-x:hidden;min-height:100vh;position:relative;
   background:
    radial-gradient(ellipse 70% 38% at 50% 0,rgba(255,214,120,.38),transparent 70%),
@@ -100,7 +103,7 @@ h1 .t{display:block;font-size:58px;letter-spacing:.14em;color:var(--red);text-sh
 .film{max-width:760px;margin:16px auto 0;background:#1d1210;border-radius:8px;padding:24px 0 20px;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.4)}
 .film::before,.film::after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,var(--paper) 0 12px,transparent 12px 24px);opacity:.85}
 .film::before{top:6px}.film::after{bottom:6px}
-.frames{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scroll-snap-type:x mandatory}
+.frames{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:0 14px;scroll-snap-type:x mandatory}
 .frames img{flex:1 0 150px;min-width:0;aspect-ratio:1/1;object-fit:cover;border-radius:3px;scroll-snap-align:start;filter:sepia(.25) contrast(1.05);transition:filter .3s}
 .frames img:hover{filter:none}
 .cap{text-align:center;color:var(--gold);font-size:13px;letter-spacing:.2em;margin-top:18px}
@@ -160,15 +163,14 @@ h1 .t{display:block;font-size:58px;letter-spacing:.14em;color:var(--red);text-sh
 
 /* ===== 開場動畫 ===== */
 .hg{display:flex;flex-direction:column;align-items:center;gap:8px}
-#intro{display:none;position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer}
+#intro{display:none;position:fixed;inset:0;z-index:100;overflow:hidden;cursor:default;touch-action:pan-y}
 .intro-on #intro{display:block}
-html.intro-on{overflow:hidden}
 #intro .flash{position:absolute;inset:0}
-#intro .flash img{transition:opacity .09s;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(1.2) contrast(1.1) brightness(.8)}
+#intro .flash img{transition:opacity .09s;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.78) sepia(.16) contrast(.98) brightness(.76)}
 #intro .flash img.on{opacity:1}
 #intro .bd{position:absolute;inset:0}
-#intro .veil{position:absolute;inset:0;background:rgba(14,0,2,.66)}
-#intro .wf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#intro .veil{position:absolute;inset:0;background:rgba(20,9,6,.64)}
+#intro .wf{display:none}
 #intro .hg{position:fixed;margin:0;transform-origin:50% 50%;will-change:transform,opacity}
 #intro .hg .mainlogo{mix-blend-mode:normal}
 .mainlogo.wl{filter:none;mix-blend-mode:normal}
@@ -253,7 +255,7 @@ html.intro-on{overflow:hidden}
     <div class="veil"></div>
     <div class="wf"></div>
   </div>
-  <div class="skip">點擊略過</div>
+  <div class="skip">敬請欣賞</div>
 </div>
 
 <header class="head">
@@ -379,28 +381,22 @@ document.getElementById('foot').textContent = "★ 精誠集團　" + INFO.dept 
   if(!root.classList.contains('intro-on')){whiten(realImg);return}
 
   const intro=document.getElementById('intro'),bd=intro.querySelector('.bd'),flash=intro.querySelector('.flash'),wf=intro.querySelector('.wf');
-  let finished=false,timers=[],anims=[];
+  let finished=false,skipping=false,timers=[],anims=[];
   const T=(f,ms)=>timers.push(setTimeout(f,ms));
-  const stopAll=()=>{timers.forEach(clearTimeout);anims.forEach(a=>{try{a.cancel()}catch(e){}})};
+  const stopAll=()=>{timers.forEach(clearTimeout);timers=[];anims.forEach(a=>{try{a.cancel()}catch(e){}});anims=[]};
   function finish(){
     if(finished)return;finished=true;stopAll();
     root.classList.remove('intro-on','intro-go','intro-tk','intro-done');
     intro.remove();
   }
-  function skip(){
-    if(finished)return;stopAll();
-    root.classList.add('intro-go','intro-tk','intro-done');
-    intro.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
-    T(finish,1500);
-  }
-  intro.addEventListener('click',skip);
+  // 已停用點擊略過功能：開場動畫只會依既定時間完整播放，結束後自動解除遮罩與捲動鎖定。
 
   async function run(){
     scrollTo(0,0);
     if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true}));
     const real=document.querySelector('.head .hg');
     await whiten(realImg);
-    const r=real.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+    const r=real.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight;
     // 閃動用的場地照片（沿用底片條的圖）
     const imgs=[...document.querySelectorAll('.frames img')].map(s=>{const i=new Image();i.src=s.src;flash.appendChild(i);return i});
     // 置中的 LOGO + 標語（複本）
@@ -431,7 +427,7 @@ document.getElementById('foot').textContent = "★ 精誠集團　" + INFO.dept 
         imgs.forEach((im,j)=>im.style.opacity=j===k?1:0);
         const s=1.15+Math.random()*.45,x=(Math.random()-.5)*10,y=(Math.random()-.5)*10;
         imgs[k].style.transform=`scale(${s}) translate(${x}%,${y}%)`;
-        if(idx%3===0)anims.push(wf.animate([{opacity:.2},{opacity:0}],{duration:200}));
+        // 已移除白色閃光，保留原本照片快切與鏡頭位移。
       },t);
       t+=d;
     });
