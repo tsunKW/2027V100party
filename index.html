@@ -34,13 +34,12 @@ body{font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;color:
 
 /* 燈籠：從頁面頂端垂掛 */
 .sky{position:absolute;left:0;right:0;top:0;height:200px;overflow:hidden;pointer-events:none;z-index:3}
-.lw{position:absolute;top:0;width:84px;transform-origin:50% 0;animation:swing 4.6s ease-in-out infinite;z-index:3}
+.lw{position:absolute;top:0;width:84px;transform-origin:50% 0;pointer-events:auto;will-change:transform;z-index:3}
 .lw svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,120,60,.45)) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
 .lw::before{content:"";position:absolute;left:50%;top:46%;width:200%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,150,70,.5),rgba(255,100,50,.16) 42%,transparent 66%);animation:glow 3.2s ease-in-out infinite;pointer-events:none}
 .lw.l{left:max(14px,calc(50% - 470px))}
-.lw.r{right:max(14px,calc(50% - 470px));animation-delay:-2.3s}
+.lw.r{right:max(14px,calc(50% - 470px))}
 .lw.r::before{animation-delay:-1.6s}
-@keyframes swing{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
 @keyframes glow{0%,100%{opacity:.65}50%{opacity:1}}
 /* 閃爍星點 */
 .spark{position:absolute;color:#ffe08a;font-size:16px;animation:tw 2.6s ease-in-out infinite;pointer-events:none}
@@ -52,7 +51,8 @@ body{font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;color:
 .bulbs i:nth-child(even){animation-delay:.7s}
 @keyframes blink{0%{opacity:1}50%{opacity:.25}}
 
-.ticket{max-width:760px;margin:0 auto;display:flex;filter:drop-shadow(0 12px 22px rgba(0,0,0,.5));}
+.ticket{max-width:760px;margin:0 auto;display:flex;filter:drop-shadow(0 12px 22px rgba(0,0,0,.5));transition:transform .35s cubic-bezier(.22,1,.36,1),filter .35s ease;will-change:transform}
+.ticket:hover{transform:scale(1.02);filter:drop-shadow(0 18px 32px rgba(0,0,0,.65))}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .main,.stub{background:var(--paper);background-image:repeating-linear-gradient(0deg,rgba(120,80,30,.045) 0 2px,transparent 2px 5px)}
 .main{flex:1;padding:0 var(--px) 26px;border-radius:14px 0 0 14px;position:relative;overflow:hidden;
@@ -98,7 +98,8 @@ h1 .t{display:block;font-size:58px;letter-spacing:.14em;color:var(--red);text-sh
 .sect-t{max-width:760px;margin:30px auto 12px;text-align:center;color:var(--gold);letter-spacing:.3em;font-size:14px}
 .sect-t::before,.sect-t::after{content:"✦";margin:0 12px;font-size:11px}
 .prog{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.step{background:rgba(246,231,193,.1);border:1px solid rgba(217,169,60,.5);border-radius:10px;text-align:center;padding:14px 6px;color:var(--paper);position:relative}
+.step{background:rgba(246,231,193,.1);border:1px solid rgba(217,169,60,.5);border-radius:10px;text-align:center;padding:14px 6px;color:var(--paper);position:relative;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease,transform .3s ease}
+.step:hover{background:rgba(246,231,193,.22);border-color:#ffe28a;box-shadow:0 0 18px rgba(255,205,85,.45),inset 0 0 12px rgba(255,220,120,.2);transform:translateY(-2px)}
 .step i{font-style:normal;font-size:26px;display:block}
 .step b{display:block;font-size:14px;letter-spacing:.15em;margin-top:2px}
 .step small{display:block;font-size:11px;color:var(--gold);letter-spacing:.2em}
@@ -108,8 +109,8 @@ h1 .t{display:block;font-size:58px;letter-spacing:.14em;color:var(--red);text-sh
 .film::before,.film::after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,var(--paper) 0 12px,transparent 12px 24px);opacity:.85}
 .film::before{top:6px}.film::after{bottom:6px}
 .frames{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:0 14px;scroll-snap-type:x mandatory}
-.frames img{flex:1 0 150px;min-width:0;aspect-ratio:1/1;object-fit:cover;border-radius:3px;scroll-snap-align:start;filter:sepia(.25) contrast(1.05);transition:filter .3s}
-.frames img:hover{filter:none}
+.frames img{flex:1 0 150px;min-width:0;aspect-ratio:1/1;object-fit:cover;border-radius:3px;scroll-snap-align:start;filter:brightness(.62) sepia(.22) contrast(1.05);transition:filter .35s ease,transform .35s ease}
+.frames img:hover{filter:brightness(1) sepia(0) contrast(1);transform:scale(1.03)}
 .cap{text-align:center;color:var(--gold);font-size:13px;letter-spacing:.2em;margin-top:18px}
 .about{max-width:760px;margin:22px auto 0;text-align:center;color:var(--paper);font-size:14px;opacity:.92}
 .foot{text-align:center;color:var(--gold);font-size:12px;letter-spacing:.2em;margin-top:24px}
@@ -465,6 +466,87 @@ document.getElementById('foot').textContent = "★ 精誠集團　" + INFO.dept 
     T(finish,TK+3000);
   }
   run();
+})();
+</script>
+<script>
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const lanterns = Array.from(document.querySelectorAll('.lw')).map((el, idx) => ({
+    el,
+    angle: idx === 0 ? -2 : 2,
+    vel: 0,
+    phase: idx * Math.PI,
+    cooldown: 0
+  }));
+
+  let lastX = null;
+  let lastT = performance.now();
+  let pointerVx = 0;
+
+  function onPointerMove(clientX, clientY) {
+    const now = performance.now();
+    const dt = Math.max(8, now - lastT);
+    if (lastX !== null) {
+      const rawVx = (clientX - lastX) / dt;
+      pointerVx = Math.max(-3.5, Math.min(3.5, rawVx));
+    }
+    lastX = clientX;
+    lastT = now;
+
+    lanterns.forEach((item) => {
+      if (item.cooldown > 0) return;
+      const rect = item.el.getBoundingClientRect();
+      if (
+        clientX >= rect.left - 6 &&
+        clientX <= rect.right + 6 &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
+      ) {
+        const impulse = Math.abs(pointerVx) < 0.15
+          ? (clientX < rect.left + rect.width / 2 ? -1.4 : 1.4)
+          : -pointerVx * 2.4;
+
+        item.vel += impulse;
+        item.vel = Math.max(-14, Math.min(14, item.vel));
+        item.cooldown = 180;
+      }
+    });
+  }
+
+  window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches[0]) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  let prevFrame = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.033, (now - prevFrame) / 1000);
+    prevFrame = now;
+
+    lanterns.forEach((item) => {
+      if (item.cooldown > 0) item.cooldown -= dt * 1000;
+
+      item.phase += dt * 1.4;
+      const breezeTarget = Math.sin(item.phase) * 2.5;
+
+      const stiffness = 18;
+      const damping = 0.965;
+
+      const force = (breezeTarget - item.angle) * stiffness;
+      item.vel = (item.vel + force * dt) * damping;
+      item.angle += item.vel * dt * 10;
+
+      if (item.angle > 42) { item.angle = 42; item.vel *= -0.4; }
+      if (item.angle < -42) { item.angle = -42; item.vel *= -0.4; }
+
+      item.el.style.transform = `rotate(${item.angle.toFixed(2)}deg)`;
+    });
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
